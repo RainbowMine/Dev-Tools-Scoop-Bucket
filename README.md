@@ -19,6 +19,7 @@ scoop search buzz
 scoop search openworker
 scoop search cindy
 scoop search open-generative-ai
+scoop search ghost-downloader-3
 ```
 
 Install packages using the bucket-qualified manifest name:
@@ -30,6 +31,7 @@ scoop install dev-tools/buzz
 scoop install dev-tools/openworker
 scoop install dev-tools/cindy
 scoop install dev-tools/open-generative-ai
+scoop install dev-tools/ghost-downloader-3
 ```
 
 Refresh bucket indexes, then update installed packages. **These two commands do different things — don't confuse them:**
@@ -60,6 +62,7 @@ All packages in this bucket currently target Windows x64.
 | `openworker` | [andrewyng/openworker](https://github.com/andrewyng/openworker) | Open-source AI coworker that completes everyday tasks from the desktop. |
 | `cindy` | [makecindy/cindy](https://github.com/makecindy/cindy) | Open-source AI agent that brings multiple harnesses, models and tools together locally. |
 | `open-generative-ai` | [Anil-matcha/Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI) | Open-source AI image, video, audio, and lip sync studio. |
+| `ghost-downloader-3` | [XiaoYouChR/Ghost-Downloader-3](https://github.com/XiaoYouChR/Ghost-Downloader-3) | Cross-platform download manager supporting HTTP, BitTorrent, FTP, M3U8, MPEG-DASH and eD2k. |
 
 Manifests track stable GitHub Releases and are refreshed automatically by GitHub Actions.
 

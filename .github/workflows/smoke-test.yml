@@ -76,24 +76,28 @@ jobs:
           $dir = (scoop prefix $app | Select-Object -Last 1).Trim()
           if (-not (Test-Path -LiteralPath $dir)) { throw "Install directory '$dir' not found" }
 
-          foreach ($shortcut in @($manifest.shortcuts)) {
-            $target = Join-Path $dir $shortcut[0]
-            if (-not (Test-Path -LiteralPath $target)) { throw "Shortcut target '$target' not found" }
+          if ($null -ne $manifest.shortcuts) {
+            foreach ($shortcut in @($manifest.shortcuts)) {
+              $target = Join-Path $dir $shortcut[0]
+              if (-not (Test-Path -LiteralPath $target)) { throw "Shortcut target '$target' not found" }
+            }
           }
 
-          foreach ($entry in @($manifest.bin)) {
-            if ($entry -is [string]) {
-              $rel = $entry
-              $name = [System.IO.Path]::GetFileNameWithoutExtension($entry)
-            } else {
-              $rel = $entry[0]
-              $name = if ($entry.Count -gt 1) { $entry[1] } else { [System.IO.Path]::GetFileNameWithoutExtension($rel) }
+          if ($null -ne $manifest.bin) {
+            foreach ($entry in @($manifest.bin)) {
+              if ($entry -is [string]) {
+                $rel = $entry
+                $name = [System.IO.Path]::GetFileNameWithoutExtension($entry)
+              } else {
+                $rel = $entry[0]
+                $name = if ($entry.Count -gt 1) { $entry[1] } else { [System.IO.Path]::GetFileNameWithoutExtension($rel) }
+              }
+              $target = Join-Path $dir $rel
+              if (-not (Test-Path -LiteralPath $target)) { throw "Bin target '$target' not found" }
+              $root = Split-Path (Split-Path (Split-Path $dir -Parent) -Parent) -Parent
+              $shim = Join-Path $root "shims/$name.exe"
+              if (-not (Test-Path -LiteralPath $shim)) { throw "Scoop shim '$shim' not found" }
             }
-            $target = Join-Path $dir $rel
-            if (-not (Test-Path -LiteralPath $target)) { throw "Bin target '$target' not found" }
-            $root = Split-Path (Split-Path (Split-Path $dir -Parent) -Parent) -Parent
-            $shim = Join-Path $root "shims/$name.exe"
-            if (-not (Test-Path -LiteralPath $shim)) { throw "Scoop shim '$shim' not found" }
           }
 
           if (Test-Path -LiteralPath (Join-Path $dir '$PLUGINSDIR')) {

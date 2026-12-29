@@ -57,6 +57,10 @@ jobs:
             Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
             Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
           }
+          $shimDir = Join-Path $env:USERPROFILE 'scoop\shims'
+          if (Test-Path -LiteralPath $shimDir) {
+            Add-Content -Path $env:GITHUB_PATH -Value $shimDir
+          }
 
       - name: Install and verify ${{ matrix.app }}
         shell: pwsh

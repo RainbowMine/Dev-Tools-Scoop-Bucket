@@ -10,7 +10,7 @@
         }
     },
     "pre_install": "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
-    "post_install": "Remove-Item -Recurse -Force \"$dir\\`$PLUGINSDIR\", \"$dir\\`$*\" -ErrorAction SilentlyContinue",
+    "post_install": "Remove-Item -Recurse -Force \"$dir\\`$*\" -ErrorAction SilentlyContinue",
     "shortcuts": [
         [
             "Cindy.exe",

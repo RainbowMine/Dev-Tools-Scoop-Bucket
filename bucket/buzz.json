@@ -9,12 +9,13 @@
             "hash": "50365b26e51771d09124d20743c26e660be54953f3823420233dab2ef062cafd"
         }
     },
-    "post_install": "Remove-Item -Recurse -Force \"$dir\\`$PLUGINSDIR\", \"$dir\\`$*\" -ErrorAction SilentlyContinue",
+    "post_install": "Remove-Item -Recurse -Force \"$dir\\`$*\" -ErrorAction SilentlyContinue",
     "bin": [
         "buzz.exe",
         "buzz-acp.exe",
         "buzz-agent.exe",
-        "buzz-dev-mcp.exe"
+        "buzz-dev-mcp.exe",
+        "git-credential-nostr.exe"
     ],
     "shortcuts": [
         [

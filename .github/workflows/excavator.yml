@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: excavator
@@ -30,3 +31,33 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SKIP_UPDATED: '1'
           THROW_ERROR: '1'
+
+      - name: Report failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="[Excavator] Automatic update failed"
+          REPO="${{ github.repository }}"
+          NUMBER=$(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --repo "$REPO" --body "Excavator failed again: $RUN_URL"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --body "Excavator failed: $RUN_URL"$'\n\n'"Check the run logs for the manifest whose update or hash download failed."
+          fi
+
+      - name: Resolve failure issue on success
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="[Excavator] Automatic update failed"
+          REPO="${{ github.repository }}"
+          NUMBER=$(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          if [ -n "$NUMBER" ]; then
+            gh issue close "$NUMBER" --repo "$REPO" --comment "Excavator succeeded again: $RUN_URL"
+          fi

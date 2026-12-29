@@ -1,0 +1,104 @@
+name: Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'bucket/**'
+      - '.github/workflows/smoke-test.yml'
+  pull_request:
+    paths:
+      - 'bucket/**'
+      - '.github/workflows/smoke-test.yml'
+  schedule:
+    - cron: '40 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  list:
+    name: List manifests
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.set-matrix.outputs.apps }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Build matrix
+        id: set-matrix
+        shell: bash
+        run: |
+          APPS=$(ls bucket/*.json | xargs -n 1 basename | sed 's/\.json$//' | jq -R . | jq -s -c .)
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
+
+  install:
+    name: Install ${{ matrix.app }}
+    needs: list
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.list.outputs.apps) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Ensure Scoop is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+            Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+            Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+          }
+
+      - name: Install and verify ${{ matrix.app }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $app = '${{ matrix.app }}'
+          $manifest = Get-Content -LiteralPath "$PWD/bucket/$app.json" -Raw | ConvertFrom-Json
+
+          scoop install --no-update-scoop "$PWD/bucket/$app.json"
+          if ($LASTEXITCODE -ne 0) { throw "scoop install failed with exit code $LASTEXITCODE" }
+
+          $dir = (scoop prefix $app | Select-Object -Last 1).Trim()
+          if (-not (Test-Path -LiteralPath $dir)) { throw "Install directory '$dir' not found" }
+
+          foreach ($shortcut in @($manifest.shortcuts)) {
+            $target = Join-Path $dir $shortcut[0]
+            if (-not (Test-Path -LiteralPath $target)) { throw "Shortcut target '$target' not found" }
+          }
+
+          foreach ($entry in @($manifest.bin)) {
+            if ($entry -is [string]) {
+              $rel = $entry
+              $name = [System.IO.Path]::GetFileNameWithoutExtension($entry)
+            } else {
+              $rel = $entry[0]
+              $name = if ($entry.Count -gt 1) { $entry[1] } else { [System.IO.Path]::GetFileNameWithoutExtension($rel) }
+            }
+            $target = Join-Path $dir $rel
+            if (-not (Test-Path -LiteralPath $target)) { throw "Bin target '$target' not found" }
+            $root = Split-Path (Split-Path (Split-Path $dir -Parent) -Parent) -Parent
+            $shim = Join-Path $root "shims/$name.exe"
+            if (-not (Test-Path -LiteralPath $shim)) { throw "Scoop shim '$shim' not found" }
+          }
+
+          if (Test-Path -LiteralPath (Join-Path $dir '$PLUGINSDIR')) {
+            throw "NSIS `$PLUGINSDIR directory was left behind after installation"
+          }
+
+      - name: Uninstall ${{ matrix.app }}
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          scoop uninstall '${{ matrix.app }}'

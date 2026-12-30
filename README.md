@@ -1,14 +1,16 @@
-# Dev Tools Scoop Bucket
+# Desktop Apps Scoop Bucket
 
-A community-maintained [Scoop](https://scoop.sh/) bucket for developer tools on Windows.
+A community-maintained [Scoop](https://scoop.sh/) bucket for Windows desktop apps (mostly new open-source and AI apps) that are not yet in official Scoop buckets.
 
 ## Usage
 
 Install [Scoop](https://scoop.sh/) on Windows, then add this bucket:
 
 ```powershell
-scoop bucket add dev-tools https://github.com/RainbowMine/Dev-Tools-Scoop-Bucket
+scoop bucket add desktop-apps https://github.com/RainbowMine/desktop-apps-bucket
 ```
+
+If you previously added this bucket as `dev-tools` (or from `Dev-Tools-Scoop-Bucket`), switch to the new short name with `scoop bucket rm dev-tools` followed by the `scoop bucket add` command above. This does not uninstall already-installed apps.
 
 Search for a package:
 
@@ -24,12 +26,12 @@ scoop search ghost-downloader-3
 Install packages using the bucket-qualified manifest name:
 
 ```powershell
-scoop install dev-tools/open-design
-scoop install dev-tools/buzz
-scoop install dev-tools/openworker
-scoop install dev-tools/cindy
-scoop install dev-tools/open-generative-ai
-scoop install dev-tools/ghost-downloader-3
+scoop install desktop-apps/open-design
+scoop install desktop-apps/buzz
+scoop install desktop-apps/openworker
+scoop install desktop-apps/cindy
+scoop install desktop-apps/open-generative-ai
+scoop install desktop-apps/ghost-downloader-3
 ```
 
 Refresh bucket indexes, then update installed packages. **These two commands do different things — don't confuse them:**
@@ -45,7 +47,7 @@ scoop update *        # upgrade all installed apps to their latest versions
 Remove the bucket when it is no longer needed:
 
 ```powershell
-scoop bucket rm dev-tools
+scoop bucket rm desktop-apps
 ```
 
 ## Packages
@@ -63,7 +65,7 @@ All packages target Windows x64; `ghost-downloader-3` also provides a Windows ar
 
 Manifests track stable GitHub Releases and are refreshed automatically by GitHub Actions. A separate workflow also installs manifests on Windows to verify extraction, shims and shortcuts.
 
-`orca` is available in the official Extras bucket as [`orca-ide`](https://github.com/ScoopInstaller/Extras/blob/master/bucket/orca-ide.json), so it is not duplicated here. If you installed `dev-tools/orca`, switch with `scoop uninstall dev-tools/orca` followed by `scoop install extras/orca-ide` (`extras` is included with default Scoop installations; run `scoop bucket add extras` if you removed it).
+`orca` is available in the official Extras bucket as [`orca-ide`](https://github.com/ScoopInstaller/Extras/blob/master/bucket/orca-ide.json), so it is not duplicated here. If you installed orca from this bucket previously, switch with `scoop uninstall orca` followed by `scoop install extras/orca-ide` (`extras` is included with default Scoop installations; run `scoop bucket add extras` if you removed it).
 
 ## Contributing
 

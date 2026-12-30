@@ -22,16 +22,16 @@
 Create `README.md` with exactly this content:
 
 ````markdown
-# Dev Tools Scoop Bucket
+# Desktop Apps Scoop Bucket
 
-A community-maintained [Scoop](https://scoop.sh/) bucket for developer tools on Windows.
+A community-maintained [Scoop](https://scoop.sh/) bucket for Windows desktop apps (mostly new open-source and AI apps) that are not yet in official Scoop buckets.
 
 ## Usage
 
 Add the bucket:
 
 ```powershell
-scoop bucket add dev-tools https://github.com/RainbowMine/Dev-Tools-Scoop-Bucket
+scoop bucket add desktop-apps https://github.com/RainbowMine/desktop-apps-bucket
 ```
 
 Update Scoop and search for a package:
@@ -44,7 +44,7 @@ scoop search <package>
 Install a package after it becomes available:
 
 ```powershell
-scoop install dev-tools/<package>
+scoop install desktop-apps/<package>
 ```
 
 ## Packages
@@ -80,9 +80,9 @@ Expected: both commands exit with status 0 and produce no output.
 Run:
 
 ```bash
-rg -n "scoop bucket add dev-tools https://github.com/RainbowMine/Dev-Tools-Scoop-Bucket" README.md
+rg -n "scoop bucket add desktop-apps https://github.com/RainbowMine/desktop-apps-bucket" README.md
 rg -n "scoop search <package>" README.md
-rg -n "scoop install dev-tools/<package>" README.md
+rg -n "scoop install desktop-apps/<package>" README.md
 rg -n "hymkor/make-scoop-manifest" README.md
 git diff --check
 ```

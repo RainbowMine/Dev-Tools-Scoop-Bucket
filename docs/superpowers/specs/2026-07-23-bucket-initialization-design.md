@@ -20,8 +20,8 @@ Initialize a public Scoop bucket with the smallest useful repository structure a
 
 `README.md` will:
 
-- identify the repository as a Scoop bucket for developer tools;
-- show how to add it as `dev-tools`;
+- identify the repository as a Scoop bucket for desktop apps;
+- show how to add it as `desktop-apps`;
 - show the standard Scoop search and install commands;
 - state that manifests will be generated from GitHub Releases with `hymkor/make-scoop-manifest` where applicable;
 - briefly explain how to request or contribute a package.
@@ -29,7 +29,7 @@ Initialize a public Scoop bucket with the smallest useful repository structure a
 The bucket installation command will use the canonical repository URL:
 
 ```powershell
-scoop bucket add dev-tools https://github.com/RainbowMine/Dev-Tools-Scoop-Bucket
+scoop bucket add desktop-apps https://github.com/RainbowMine/desktop-apps-bucket
 ```
 
 ## Manifest Flow
